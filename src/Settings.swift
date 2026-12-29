@@ -206,6 +206,7 @@ private struct IslandPane: View {
     @State private var style = P.style
     @AppStorage("compactIsland") private var compact = false
     @AppStorage("restingWidthScale") private var restingWidthScale = 1.0
+    @AppStorage("systemIndicatorBehavior") private var systemIndicatorBehavior = SystemIndicatorBehavior.adaptive.rawValue
     var body: some View {
         Form {
             Section("Style") {
@@ -240,7 +241,18 @@ private struct IslandPane: View {
                         IslandModel.shared.restingWidthScale = value
                     }
                 }
-                Text("Narrower settings may cut short what it shows beside the notch. The notch itself can't get smaller, and the open island stays the same.")
+                Picker("System indicators", selection: $systemIndicatorBehavior) {
+                    Text("Adaptive").tag(SystemIndicatorBehavior.adaptive.rawValue)
+                    Text("Temporary expansion").tag(SystemIndicatorBehavior.temporaryExpansion.rawValue)
+                }
+                .onChange(of: systemIndicatorBehavior) { _, value in
+                    withAnimation(Motion.pick(Motion.morph)) {
+                        IslandModel.shared.systemIndicatorBehavior = SystemIndicatorBehavior(rawValue: value) ?? .adaptive
+                    }
+                }
+                Text("Adaptive fits volume, brightness and battery within the chosen width. Temporary expansion gives them more space when needed.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Other content may be shortened at narrow settings. The hardware notch can't get smaller, and the open island stays the same.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             PetSection()

@@ -102,12 +102,13 @@ struct CompactContent: View {
         let model = IslandModel.shared
         let kind = model.compactKind
         let wing = model.restingWing(for: kind)
+        let layout = model.systemIndicatorLayout
         HStack(spacing: 0) {
             HStack(spacing: 0) { leading(kind); Spacer(minLength: 0) }
-                .padding(.leading, model.restingPadding).frame(width: wing).clipped()
-            center(kind).frame(width: model.restingBaseWidth).clipped()
+                .padding(.leading, model.restingPadding).frame(width: kind == .hud ? layout.leadingWing : wing).clipped()
+            center(kind).frame(width: kind == .hud ? layout.centerWidth : model.restingBaseWidth).clipped()
             HStack(spacing: 0) { Spacer(minLength: 0); trailing(kind) }
-                .padding(.trailing, model.restingPadding).frame(width: wing).clipped()
+                .padding(.trailing, model.restingPadding).frame(width: kind == .hud ? layout.trailingWing : wing).clipped()
         }
         .padding(.horizontal, model.flare)
         .frame(height: model.restHeight)
@@ -171,8 +172,10 @@ struct CompactContent: View {
             if model.hud == .battery {
                 Text("\(Int((model.hudValue * 100).rounded()))%").font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(model.hudCharging ? Ink.focus : Ink.primary)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .frame(maxWidth: model.systemIndicatorLayout.indicatorWidth, alignment: .trailing)
             } else {
-                HUDBar(value: model.hudValue).frame(width: 34, height: 4)
+                HUDBar(value: model.hudValue).frame(width: model.systemIndicatorLayout.indicatorWidth, height: 4)
             }
         case .timer:
             Text(Activities.shared.completed ? "Done" : Activities.shared.timerText)

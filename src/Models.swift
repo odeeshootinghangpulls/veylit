@@ -164,6 +164,13 @@ final class IslandModel {
         return natural == 0 ? 0 : min(natural, max(28, natural * restingScale))
     }
     var restingPadding: CGFloat { 4 + 6 * restingScale }
+    var systemIndicatorBehavior = SystemIndicatorBehavior(rawValue: P.defaults.string(forKey: "systemIndicatorBehavior") ?? "") ?? .adaptive
+    var systemIndicatorLayout: SystemIndicatorLayout {
+        SystemIndicatorLayout(wing: restingWing(for: .hud), center: restingBaseWidth,
+                              padding: restingPadding, hasNotch: geometry.hasNotch,
+                              preferredWidth: hud == .battery ? SystemIndicatorLayout.batteryWidth : SystemIndicatorLayout.barWidth,
+                              behavior: systemIndicatorBehavior)
+    }
     /// Space either side of what's in the open island.
     var cardInset: CGFloat { compact ? 14 : 20 }
     /// The Desktops and Clipboard tabs each make the tab bar one icon longer.
@@ -266,7 +273,8 @@ final class IslandModel {
         let g = geometry, f = flare
         switch displayMode {
         case .compact:
-            let w = restingBaseWidth + restingWing(for: compactKind) * 2
+            let kind = compactKind
+            let w = kind == .hud ? systemIndicatorLayout.width : restingBaseWidth + restingWing(for: kind) * 2
             return CGSize(width: w + f * 2, height: restHeight + PetStage.shared.floor)
         case .peek:
             let top = style == .floating ? 0 : g.barHeight
