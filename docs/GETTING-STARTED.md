@@ -14,6 +14,12 @@
 - Click the **?** in the island to see every shortcut and gesture.
 - Lock your Mac (⌃⌘Q) while music plays to see the lock-screen player.
 
+**Adjust the closed island**
+- In Settings → Island, choose your preferred closed width and System indicators behavior.
+- **Adaptive** fits volume, brightness and battery indicators within the configured width, using available center space on displays without a physical notch before reducing the indicator size.
+- **Temporary expansion** gives system indicators extra room when needed and returns to the usual width afterward.
+- With a pet enabled, the existing pet layout requires at least 96 points of center width on displays without a physical notch. The island retains enough space for that requirement. Adaptive sizing has been manually tested, but full pet animation compatibility remains unverified.
+
 **Optional permissions**
 - **Calendar**, for Up Next and one-click Join (Settings → Activities).
 - **Notifications**, so alarms can sound when Veylit is in the background (Settings → Alerts).
