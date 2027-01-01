@@ -204,10 +204,23 @@ final class LiveCenter: NSObject, UNUserNotificationCenterDelegate {
             post(title: cal.title ?? "Calendar event", detail: date > now ? "Starts in \(max(1, Int(ceil(date.timeIntervalSince(now) / 60)))) min" : "Happening now", kind: "calendar")
         }
         let sys = SystemModel.shared
-        let low = sys.hasBattery && sys.batteryLevel <= 20 && !sys.plugged
-        if low && !lastBatteryLow { LivingLight.shared.moment(warm: true); post(title: "Battery at \(sys.batteryLevel)%", detail: "Connect power when it suits you.", kind: "battery") }
-        lastBatteryLow = low
+        updateBatteryAlert(hasBattery: sys.hasBattery, level: sys.batteryLevel, plugged: sys.plugged)
         if now.timeIntervalSince(lastPermissionRefresh) > 60 { lastPermissionRefresh = now; refreshPermission(); expireActivities() }
+    }
+
+    /// Keep the low-battery alert only while the condition is still present.
+    func updateBatteryAlert(hasBattery: Bool, level: Int, plugged: Bool) {
+        let low = hasBattery && level <= 20 && !plugged
+        if low && !lastBatteryLow {
+            LivingLight.shared.moment(warm: true)
+            post(title: "Battery at \(level)%", detail: "Connect power when it suits you.", kind: "battery")
+        } else if !low && lastBatteryLow {
+            if notices.contains(where: { $0.kind == "battery" }) {
+                withAnimation(Motion.pick(Motion.shrink)) { notices.removeAll { $0.kind == "battery" } }
+            }
+            if visible?.kind == "battery" { dismissVisible() }
+        }
+        lastBatteryLow = low
     }
 
     func receive(_ url: URL) {
