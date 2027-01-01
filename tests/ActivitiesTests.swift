@@ -66,6 +66,43 @@ func runTests() {
     live.notices.removeAll()
     model.privacy = false
 
+    // Low-battery alerts resolve with their underlying condition.
+    live.notices.removeAll()
+    live.updateBatteryAlert(hasBattery: false, level: 100, plugged: false)
+    let batteryIsland = IslandModel.shared
+    batteryIsland.mode = .compact
+    batteryIsland.clearPeek()
+    live.dismissVisible()
+    live.post(title: "Unrelated alert", detail: "Keep this", kind: "test", notify: false)
+    let unrelated = live.notices.first!.id
+    live.updateBatteryAlert(hasBattery: true, level: 21, plugged: false)
+    check(!live.notices.contains(where: { $0.kind == "battery" }), "no warning above 20 percent")
+    live.updateBatteryAlert(hasBattery: true, level: 20, plugged: false)
+    check(live.notices.first?.kind == "battery" && live.visible?.kind == "battery", "low battery posts an alert and preview")
+    let batteryID = live.notices.first!.id
+    live.updateBatteryAlert(hasBattery: true, level: 19, plugged: false)
+    check(live.notices.first?.id == batteryID && live.notices.count == 2, "no repeated low-battery alert")
+    live.updateBatteryAlert(hasBattery: true, level: 19, plugged: true)
+    check(live.notices.count == 1 && live.notices.first?.id == unrelated && live.visible == nil, "plugging in clears only battery alerts and their preview")
+    live.updateBatteryAlert(hasBattery: true, level: 19, plugged: false)
+    check(live.notices.first?.kind == "battery" && live.notices.first?.id != batteryID, "unplugging while low can warn again")
+    live.post(title: "New alert", detail: "Keep the preview", kind: "test", notify: false)
+    let latest = live.visible?.id
+    live.updateBatteryAlert(hasBattery: true, level: 21, plugged: false)
+    check(!live.notices.contains(where: { $0.kind == "battery" }) && live.visible?.id == latest, "recovery leaves unrelated preview intact")
+    live.updateBatteryAlert(hasBattery: true, level: 15, plugged: false)
+    live.notices.removeAll()
+    live.dismissVisible()
+    live.updateBatteryAlert(hasBattery: true, level: 14, plugged: false)
+    check(live.notices.isEmpty && live.visible == nil, "manual dismissal is respected while battery stays low")
+    live.updateBatteryAlert(hasBattery: false, level: 14, plugged: false)
+    live.updateBatteryAlert(hasBattery: true, level: 14, plugged: false)
+    check(live.notices.first?.kind == "battery", "battery warning can reappear after recovery")
+    live.updateBatteryAlert(hasBattery: false, level: 14, plugged: false)
+    check(live.notices.isEmpty && live.visible == nil, "missing battery clears stale battery alert")
+    live.dismissVisible()
+    live.notices.removeAll()
+
     // Island sizing and priorities
     let island = IslandModel.shared
     island.geometry = IslandGeometry(hasNotch: false, notchWidth: 0, barHeight: 24)
